@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-02 — WeKnora v0.9.1
+
+- `frontend`, `app` and `docreader` run `wechatopenai/weknora-ui`, `-app` and `-docreader` `:v0.9.1` (were v0.9.0). The three move together: `app` now asks `docreader` for its build information over gRPC and shows it under Settings.
+- `web/api-proxy.conf` carries upstream's one change to `nginx-api-proxy.conf`: `chunked_transfer_encoding on`. With `proxy_buffering off`, the old `off` sent `/api/` responses with neither a `Content-Length` nor chunked framing. `frontend/nginx.conf` is unchanged upstream. Upstream's UI entrypoint now allows 1 MB above `MAX_FILE_SIZE_MB` for multipart overhead, so a file of exactly the limit is no longer refused with 413.
+- `WEKNORA_BOOTSTRAP_SYSTEM_ADMIN_EMAIL` now also promotes at sign-up: set it before registering and that account is system administrator at once, with no redeploy. The startup promotion for an account registered earlier is unchanged, and both apply only while there is no system administrator.
+- Fixes include request-body caps on chat and FAQ batch upserts, bounded IM, Doris and SDK response bodies, data-URI payloads redacted from request logs, and stale token refreshes no longer affecting new sessions. New variables are all optional with upstream defaults (`DB_MAX_OPEN_CONNS`, `OIDC_AUTH_PKCE_ENABLED`, `WEKNORA_MCP_ASK_TIMEOUT`, `WEKNORA_AGENT_MCP_DIRECTORY_MAX_AGE`, `WEKNORA_MINERU_MAX_IMAGE_BYTES`).
+
+### Upgrading an existing deployment
+
+Nothing to change. **Back up Postgres first**: `app` applies three forward-only migrations on its first start (135 widens `audit_logs.actor_user_id` to 64 characters, 136 adds the `credential_vault_items` table, 137 narrows the IM channel-session unique index to user-mode rows).
+
 ## 2026-11-02 — WeKnora v0.9.0
 
 - `frontend`, `app` and `docreader` run `wechatopenai/weknora-ui`, `-app` and `-docreader` `:v0.9.0` (were v0.8.3). Upstream's `frontend/nginx.conf` and `nginx-api-proxy.conf` are unchanged between the two tags, so the Railway nginx config carries over as is. ParadeDB stays on v0.25.11 and Redis on 7.0, as upstream's compose file does.

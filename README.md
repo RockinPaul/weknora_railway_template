@@ -6,9 +6,9 @@ Railway template for [WeKnora](https://github.com/Tencent/WeKnora), Tencent's op
 
 | Service | Runs | Source |
 |---|---|---|
-| `frontend` | the web UI and the only public entry point; proxies `/api/`, `/files` and `/r/` to the app | `Dockerfile.web` over `wechatopenai/weknora-ui:v0.9.0` |
-| `app` | Go backend, migrations, background jobs; uploads live on its volume | `Dockerfile.app` over `wechatopenai/weknora-app:v0.9.0` |
-| `docreader` | document parser (PDF, Office, HTML, images) behind gRPC, private only | `Dockerfile.docreader` over `wechatopenai/weknora-docreader:v0.9.0` |
+| `frontend` | the web UI and the only public entry point; proxies `/api/`, `/files` and `/r/` to the app | `Dockerfile.web` over `wechatopenai/weknora-ui:v0.9.1` |
+| `app` | Go backend, migrations, background jobs; uploads live on its volume | `Dockerfile.app` over `wechatopenai/weknora-app:v0.9.1` |
+| `docreader` | document parser (PDF, Office, HTML, images) behind gRPC, private only | `Dockerfile.docreader` over `wechatopenai/weknora-docreader:v0.9.1` |
 | `Postgres` | metadata, vectors and full-text index | `paradedb/paradedb:v0.25.11-pg17` (Postgres 17 with pgvector and pg_search, which WeKnora's migrations require) |
 | `Redis` | queue and streaming | Railway's Redis image |
 
@@ -17,7 +17,7 @@ Not included: MinIO, Neo4j graph RAG, the alternative vector stores, SearXNG, De
 ## First login
 
 1. Open the `frontend` domain and register. Registration is open by default and the first account gets its own workspace.
-2. Make that account the system administrator: set `WEKNORA_BOOTSTRAP_SYSTEM_ADMIN_EMAIL` on `app` to the email you registered with (you can set it before the first deploy) and redeploy `app`. WeKnora promotes the user at startup, only while the deployment has no system administrator yet; until the account exists the log says "no matching user (will retry on next restart)".
+2. Make that account the system administrator: set `WEKNORA_BOOTSTRAP_SYSTEM_ADMIN_EMAIL` on `app` to the email you registered with and redeploy `app`. WeKnora promotes the user at startup, only while the deployment has no system administrator yet; until the account exists the log says "no matching user (will retry on next restart)". If you set the variable before registering, registering with that email promotes the account at once, with no redeploy.
 3. Sign in again. As system administrator, open Settings, Model Management and add your chat, embedding and, optionally, rerank and vision models (OpenAI-compatible endpoints, Ollama and several Chinese providers are supported). Nothing works without an embedding and a chat model.
 4. Optional: close registration with `DISABLE_REGISTRATION=true` on `app` (new users then join by invitation link), or switch it in Settings, System.
 
@@ -33,7 +33,7 @@ Not included: MinIO, Neo4j graph RAG, the alternative vector stores, SearXNG, De
 | `REDIS_ADDR`, `REDIS_PASSWORD` | refs to `Redis` | `host:port` and password. |
 | `DOCREADER_ADDR` | `${{docreader.RAILWAY_PRIVATE_DOMAIN}}:50051` | gRPC parser. |
 | `APP_EXTERNAL_URL`, `FRONTEND_BASE_URL` | `https://${{frontend.RAILWAY_PUBLIC_DOMAIN}}` | Absolute links in invitations, share links and IM channels. |
-| `WEKNORA_BOOTSTRAP_SYSTEM_ADMIN_EMAIL` | empty | Email to promote to system administrator at startup. |
+| `WEKNORA_BOOTSTRAP_SYSTEM_ADMIN_EMAIL` | empty | Email to promote to system administrator, at sign-up or at startup, while there is none. |
 | `MAX_FILE_SIZE_MB` | `50` | Upload limit, shared with `frontend` and `docreader` by reference. |
 | `DISABLE_REGISTRATION` | `false` | `true` forces invite-only registration. |
 | `LOG_LEVEL` | `info` | |
