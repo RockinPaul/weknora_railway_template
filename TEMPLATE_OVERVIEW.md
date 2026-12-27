@@ -1,6 +1,6 @@
 # Deploy and Host WeKnora on Railway
 
-WeKnora is Tencent's open-source knowledge base and agent platform. Upload PDFs, Office documents, web pages and images; WeKnora parses them (including images and tables), chunks and embeds them, and lets you chat with the knowledge, build agents with tools and skills, share workspaces with a team, and reach everything through a REST API, a CLI and IM integrations. This template deploys the upstream core stack at release v0.8.2: web UI, Go backend, document parser, ParadeDB (Postgres 17 with pgvector and pg_search) and Redis.
+WeKnora is Tencent's open-source knowledge base and agent platform. Upload PDFs, Office documents, web pages and images; WeKnora parses them (including images and tables), chunks and embeds them, and lets you chat with the knowledge, build agents with tools and skills, share workspaces with a team, and reach everything through a REST API, a CLI and IM integrations. This template deploys the upstream core stack at release v0.9.3: web UI, Go backend, document parser, ParadeDB (Postgres 17 with pgvector and pg_search) and Redis.
 
 ## About Hosting WeKnora
 
@@ -25,9 +25,9 @@ Hosting WeKnora on Railway means five services wired over the private network wi
 
 ### Implementation Details
 
-- `frontend`: `wechatopenai/weknora-ui:v0.9.1` with a Railway-aware nginx config (DNS resolver, variable upstream, dual-stack listener), healthcheck `/`, public domain.
-- `app`: `wechatopenai/weknora-app:v0.9.1`, wrapper validates `JWT_SECRET` and the 32-character `SYSTEM_AES_KEY`, binds on `[::]`, runs upstream's entrypoint; healthcheck `/health`; volume `/data/files` for uploads.
-- `docreader`: `wechatopenai/weknora-docreader:v0.9.1`, gRPC on 50051, private only.
+- `frontend`: `wechatopenai/weknora-ui:v0.9.3` with a Railway-aware nginx config (DNS resolver, variable upstream, dual-stack listener), healthcheck `/`, public domain.
+- `app`: `wechatopenai/weknora-app:v0.9.3`, wrapper validates `JWT_SECRET` and the 32-character `SYSTEM_AES_KEY`, binds on `[::]`, runs upstream's entrypoint; healthcheck `/health`; volume `/data/files` for uploads.
+- `docreader`: `wechatopenai/weknora-docreader:v0.9.3`, gRPC on 50051, private only, accepts only requests carrying the generated `GRPC_AUTH_TOKEN` it shares with `app`.
 - `Postgres`: `paradedb/paradedb:v0.25.11-pg17` with a volume, required for the `pg_search` extension. `Redis`: Railway's Redis image with a volume.
 
 First login: register on the web domain, set `WEKNORA_BOOTSTRAP_SYSTEM_ADMIN_EMAIL` on `app` to that email and redeploy `app` once to become system administrator (or set it before you register: that sign-up is then promoted at once), then add your models under Settings, Model Management.
