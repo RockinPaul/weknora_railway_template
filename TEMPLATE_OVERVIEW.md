@@ -26,7 +26,7 @@ Hosting WeKnora on Railway means five services wired over the private network wi
 ### Implementation Details
 
 - `frontend`: `wechatopenai/weknora-ui:v0.9.3` with a Railway-aware nginx config (DNS resolver, variable upstream, dual-stack listener), healthcheck `/`, public domain.
-- `app`: `wechatopenai/weknora-app:v0.9.3`, wrapper validates `JWT_SECRET`, `GRPC_AUTH_TOKEN` and the 32-character `SYSTEM_AES_KEY`, binds on `[::]`, runs upstream's entrypoint; healthcheck `/health`; volume `/data/files` for uploads.
+- `app`: `wechatopenai/weknora-app:v0.9.3`, wrapper validates `JWT_SECRET` and the 32-character `SYSTEM_AES_KEY`, binds on `[::]`, runs upstream's entrypoint; healthcheck `/health`; volume `/data/files` for uploads.
 - `docreader`: `wechatopenai/weknora-docreader:v0.9.3`, gRPC on 50051, private only, accepts only requests carrying the generated `GRPC_AUTH_TOKEN` it shares with `app`.
 - `Postgres`: `paradedb/paradedb:v0.25.11-pg17` with a volume, required for the `pg_search` extension. `Redis`: Railway's Redis image with a volume.
 

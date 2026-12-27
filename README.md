@@ -32,7 +32,7 @@ Not included: MinIO, Neo4j graph RAG, the alternative vector stores, SearXNG, De
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | refs to `Postgres` | ParadeDB connection. |
 | `REDIS_ADDR`, `REDIS_PASSWORD` | refs to `Redis` | `host:port` and password. |
 | `DOCREADER_ADDR` | `${{docreader.RAILWAY_PRIVATE_DOMAIN}}:50051` | gRPC parser. |
-| `GRPC_AUTH_TOKEN` | generated (48 chars) | Shared secret for the parser, sent with every gRPC request. `docreader` reads the same value by reference. The wrapper refuses to start without it. |
+| `GRPC_AUTH_TOKEN` | generated (48 chars) | Shared secret for the parser, sent with every gRPC request. `docreader` reads the same value by reference and exits at start without it; the `app` wrapper logs a warning when it is empty. |
 | `APP_EXTERNAL_URL`, `FRONTEND_BASE_URL` | `https://${{frontend.RAILWAY_PUBLIC_DOMAIN}}` | Absolute links in invitations, share links and IM channels. |
 | `WEKNORA_BOOTSTRAP_SYSTEM_ADMIN_EMAIL` | empty | Email to promote to system administrator, at sign-up or at startup, while there is none. |
 | `MAX_FILE_SIZE_MB` | `50` | Upload limit, shared with `frontend` and `docreader` by reference. |
