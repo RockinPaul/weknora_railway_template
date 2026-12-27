@@ -9,7 +9,7 @@ done
 # carry it. Only warn: deployments made before v0.9.3 do not have the variable, and app has a
 # volume, so Railway stops the running deployment before this one starts. Exiting here would
 # take the whole site down instead of only the parser.
-[ -n "${GRPC_AUTH_TOKEN:-}" ] || echo "WARNING: GRPC_AUTH_TOKEN is empty. docreader will not start and PDF, Office and image parsing will fail until the same random value (32+ characters) is set on app and docreader, see CHANGELOG.md" >&2
+[ -n "${GRPC_AUTH_TOKEN:-}" ] || echo "WARNING: GRPC_AUTH_TOKEN is empty. docreader will not start, and the documents it parses (PDF by default) will fail, until the same random value (32+ characters) is set on app and docreader, see CHANGELOG.md" >&2
 # Upstream silently disables credential encryption when the key is not exactly 32 bytes.
 [ "${#SYSTEM_AES_KEY}" -eq 32 ] || { echo "SYSTEM_AES_KEY must be exactly 32 characters, got ${#SYSTEM_AES_KEY}" >&2; exit 1; }
 # The server exits when Postgres is unreachable; on a first deploy the database may still be

@@ -19,7 +19,7 @@ An existing deployment does not have `GRPC_AUTH_TOKEN`, and a template update do
 3. On `docreader`, add `GRPC_AUTH_TOKEN` = `${{app.GRPC_AUTH_TOKEN}}`. Let both services redeploy and check that a document still parses.
 4. Apply the update to `frontend`, `app` and `docreader`.
 
-If the update is applied without the variable, `app` still starts (with a warning in its log) and existing knowledge stays searchable, but `docreader` exits at start, although Railway shows its deployment as successful because it has no healthcheck. Files that `docreader` parses (PDF by default, plus legacy Office, HTML and images) then fail with "Document parsing failed" until the variable is set on both services.
+If the update is applied without the variable, `app` still starts (with a warning in its log) and existing knowledge stays searchable, but `docreader` exits at start, although Railway shows its deployment as successful because it has no healthcheck. Files that `docreader` parses (PDF by default, and whatever a knowledge base assigns to the `builtin`, `markitdown` or `opendataloader` engines) then fail with "Cannot connect to the document parsing service" until the variable is set on both services; after that, reparse them. Markdown, text and DOCX, which `app` parses itself by default, keep working.
 
 ## 2026-12-02 — WeKnora v0.9.1
 
