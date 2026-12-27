@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-27 — WeKnora v0.9.3
+
+- `frontend`, `app` and `docreader` run `wechatopenai/weknora-ui`, `-app` and `-docreader` `:v0.9.3` (were v0.9.1; upstream published no v0.9.2). The three must move together.
+- **`docreader` now requires authentication.** It exits at start unless `GRPC_AUTH_TOKEN` is set and rejects parse requests that do not carry the token. The template generates the token on `app` (`GRPC_AUTH_TOKEN`, 48 characters) and `docreader` reads it by reference (`${{app.GRPC_AUTH_TOKEN}}`). Upstream's Compose file shares the token through a volume; two Railway services cannot share one, so it is a variable here. `app-entrypoint.sh` refuses to start without it, before migrations run.
+- `docreader` runs as an unprivileged user (uid 10001) and runs office conversions under a seccomp filter. It has no volume, so nothing needs re-owning.
+- Upstream's `frontend/nginx.conf` and `nginx-api-proxy.conf` are unchanged, so `web/` only changes its version comments. The UI entrypoint can now publish an optional `MCP_BASE_URL`.
+- Behaviour changes inside WeKnora: saved `data_analysis` tool selections become `query_table`, which takes a document handle and a structured query instead of SQL; the `database_query` tool is removed; built-in model secrets are hidden from non-administrators; reconnecting the parser from Settings needs a system administrator; the embedded-chat file proxy serves only files bound to its channel; sandbox endpoints on private addresses need `WEKNORA_SANDBOX_ALLOW_PRIVATE_ENDPOINTS=true`.
+- `app` now refuses to start when `SYSTEM_AES_KEY` is set but does not decode to 32 bytes. The template's generated 32-character keys are accepted unchanged.
+- New variables are optional with upstream defaults (`DB_SSLMODE`, `MCP_BASE_URL`, `MAX_FILE_URL_SIZE_MB`, `WEKNORA_WIKI_INGEST_TIMEOUT`, `WEKNORA_WIKI_HUB_MAX_BYTES`, `WEKNORA_WIKI_HUB_MAX_SOURCES`, `DOCREADER_ODL_*`). `Postgres` stays on `paradedb/paradedb:v0.25.11-pg17`.
+
+### Upgrading an existing deployment
+
+An existing deployment does not have `GRPC_AUTH_TOKEN`, and a template update does not add variables. Add it **before** applying this update; v0.9.1 already honours the token, so the stack keeps working in between.
+
+1. **Back up Postgres and the `app` volume.** `app` applies ten forward-only migrations on its first start (138 to 147: wiki ingest progress and budgets, session secrets, model usage and governance tables). Upstream's rollback path is restoring the backup; its down migrations drop that data.
+2. On `app`, add `GRPC_AUTH_TOKEN` with a random value of 32 or more characters (`${{secret(48)}}` generates one).
+3. On `docreader`, add `GRPC_AUTH_TOKEN` = `${{app.GRPC_AUTH_TOKEN}}`. Let both services redeploy and check that a document still parses.
+4. Apply the update to `frontend`, `app` and `docreader`.
+
+If the update is applied without the variable, `app` fails its deploy with "GRPC_AUTH_TOKEN is empty" and the previous `app` keeps serving, but `docreader` stops and uploads fail to parse until the variable is set on both services.
+
 ## 2026-12-02 — WeKnora v0.9.1
 
 - `frontend`, `app` and `docreader` run `wechatopenai/weknora-ui`, `-app` and `-docreader` `:v0.9.1` (were v0.9.0). The three move together: `app` now asks `docreader` for its build information over gRPC and shows it under Settings.

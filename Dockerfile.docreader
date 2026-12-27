@@ -1,7 +1,8 @@
-FROM wechatopenai/weknora-docreader:v0.9.1
+FROM wechatopenai/weknora-docreader:v0.9.3
 
 # Document parser, gRPC on [::]:50051, private network only. Pinned here so an upgrade is a
-# one-line change in this repo like the other two images.
+# one-line change in this repo like the other two images. From v0.9.3 it runs as uid 10001 and
+# exits at start unless GRPC_AUTH_TOKEN is set; app sends the same value with every request.
 ENV DOCREADER_GRPC_PORT=50051 \
     LOG_LEVEL=info \
     TZ=UTC
